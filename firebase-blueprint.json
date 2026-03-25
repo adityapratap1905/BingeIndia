@@ -1,0 +1,52 @@
+{
+  "entities": {
+    "Article": {
+      "title": "Article",
+      "description": "An entertainment article or movie review",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The title of the article"
+        },
+        "category": {
+          "type": "string",
+          "description": "The category of the article"
+        },
+        "image": {
+          "type": "string",
+          "description": "URL of the article image"
+        },
+        "date": {
+          "type": "string",
+          "description": "The date the article was published"
+        },
+        "author": {
+          "type": "string",
+          "description": "The author of the article"
+        },
+        "excerpt": {
+          "type": "string",
+          "description": "A short excerpt of the article"
+        },
+        "content": {
+          "type": "string",
+          "description": "The full markdown content of the article"
+        },
+        "createdAt": {
+          "type": "timestamp",
+          "description": "When the article was created"
+        }
+      },
+      "required": ["title", "category", "image", "date", "author", "excerpt", "content", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/articles/{articleId}": {
+      "schema": {
+        "$ref": "#/entities/Article"
+      },
+      "description": "Stores the articles for the blog"
+    }
+  }
+}

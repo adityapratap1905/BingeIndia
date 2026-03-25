@@ -1,0 +1,61 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: articles
+    // Document ID: string
+    // Fields:
+    //   - title: string (required)
+    //   - category: string (required)
+    //   - image: string (required, URL)
+    //   - date: string (required)
+    //   - author: string (required)
+    //   - excerpt: string (required)
+    //   - content: string (required)
+    //   - createdAt: timestamp (required)
+    //
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && request.auth.token.email == "adityapratap1905@gmail.com" && request.auth.token.email_verified == true;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function isValidUrl(url) {
+      return url is string && (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    function isValidArticle(data) {
+      return data.title is string && data.title.size() > 0 && data.title.size() < 200 &&
+             data.category is string && data.category.size() > 0 && data.category.size() < 50 &&
+             isValidUrl(data.image) && data.image.size() < 1000 &&
+             data.date is string && data.date.size() > 0 && data.date.size() < 50 &&
+             data.author is string && data.author.size() > 0 && data.author.size() < 100 &&
+             data.excerpt is string && data.excerpt.size() > 0 && data.excerpt.size() < 500 &&
+             data.content is string && data.content.size() > 0 && data.content.size() < 50000 &&
+             data.createdAt is timestamp;
+    }
+
+    match /articles/{articleId} {
+      // Anyone can read the articles
+      allow read: if true;
+      
+      // Only admin can create, update, delete
+      allow create: if isAdmin() && hasRequiredFields(['title', 'category', 'image', 'date', 'author', 'excerpt', 'content', 'createdAt']) && isValidArticle(request.resource.data);
+      allow update: if isAdmin() && isValidArticle(request.resource.data) && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isAdmin();
+    }
+  }
+}
